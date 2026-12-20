@@ -27,6 +27,7 @@ jobs:
           mkdir -p cmdline-tools/latest
           mv cmdline-tools/bin cmdline-tools/lib cmdline-tools/NOTICE.txt cmdline-tools/source.properties cmdline-tools/latest/
           echo "ANDROID_HOME=/tmp/android-sdk" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=/tmp/android-sdk" >> $GITHUB_ENV
           echo "/tmp/android-sdk/cmdline-tools/latest/bin" >> $GITHUB_PATH
 
       - name: Accept Android SDK licenses
