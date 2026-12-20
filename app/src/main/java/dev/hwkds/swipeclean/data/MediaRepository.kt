@@ -59,4 +59,17 @@ class MediaRepository(private val context: Context) {
         }
         return result.distinctBy { it.uri }
     }
+
+    /** All image URIs the app can currently see in MediaStore. Used to verify deletions. */
+    fun existingImageUris(): Set<String> {
+        val collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+        val out = HashSet<String>()
+        context.contentResolver.query(collection, arrayOf(MediaStore.Images.Media._ID), null, null, null)?.use { cursor ->
+            val idCol = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+            while (cursor.moveToNext()) {
+                out.add(ContentUris.withAppendedId(collection, cursor.getLong(idCol)).toString())
+            }
+        }
+        return out
+    }
 }

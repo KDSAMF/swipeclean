@@ -31,7 +31,9 @@ The repository includes `.github/workflows/android-build.yml`. Push the project 
 - Images are read from local MediaStore URIs.
 - Swipe decisions are stored in the on-device Room database.
 - Left swipes only queue URIs; they do not delete files.
-- Final deletion is delegated to Android's user-approved MediaStore flow.
+- The header shows a delete-queue button (trash icon + count) whenever photos are marked for deletion, so the queue can be flushed at any time without finishing the review.
+- Pressing back with a non-empty queue offers to delete the queued photos before closing.
+- Final deletion is delegated to Android's user-approved MediaStore flow; afterwards the queue is reconciled against MediaStore and only confirmed deletions are reported as freed space.
 - The app manifest intentionally does not request `INTERNET`.
 
 ## Notes
