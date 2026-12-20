@@ -131,7 +131,7 @@ private fun SwipeCleanApp(vm: ReviewViewModel = viewModel()) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { Text(state.error ?: "Error", color = Red) }
                 } else if (state.index >= state.photos.size) {
                     if (state.photos.isEmpty()) {
-                        EmptyGalleryScreen(onRefresh = { vm.load() })
+                        EmptyGalleryScreen(onRefresh = { vm.load() }, modifier = Modifier.weight(1f))
                     } else {
                         SummaryScreen(
                             kept = state.kept,
@@ -144,7 +144,8 @@ private fun SwipeCleanApp(vm: ReviewViewModel = viewModel()) {
                                     if (deleteUris.isNotEmpty()) showDeleteConfirm = true
                                 }
                             },
-                            onContinue = { vm.load() }
+                            onContinue = { vm.load() },
+                            modifier = Modifier.weight(1f)
                         )
                     }
                 } else {
@@ -247,9 +248,10 @@ private fun SwipeCleanApp(vm: ReviewViewModel = viewModel()) {
     total: Int,
     pendingBytes: Long,
     onDelete: () -> Unit,
-    onContinue: () -> Unit
+    onContinue: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(Icons.Default.CheckCircle, null, tint = Green, modifier = Modifier.size(56.dp))
         Spacer(Modifier.height(18.dp))
         Text("Review complete", color = Color.White, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
@@ -267,8 +269,8 @@ private fun SwipeCleanApp(vm: ReviewViewModel = viewModel()) {
     }
 }
 
-@Composable private fun EmptyGalleryScreen(onRefresh: () -> Unit) {
-    Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+@Composable private fun EmptyGalleryScreen(onRefresh: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(Icons.Default.PhotoLibrary, null, tint = Green, modifier = Modifier.size(56.dp))
         Spacer(Modifier.height(16.dp))
         Text("No photos found", color = Color.White, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
