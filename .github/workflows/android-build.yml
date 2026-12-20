@@ -35,8 +35,15 @@ jobs:
       - name: Install Android platform and build tools
         run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Install Gradle 8.11.1
+        run: |
+          cd /tmp
+          curl -sL -o gradle-bin.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+          unzip -q -o gradle-bin.zip
+          echo "/tmp/gradle-8.11.1/bin" >> $GITHUB_PATH
+
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
