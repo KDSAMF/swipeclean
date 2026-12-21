@@ -37,7 +37,7 @@ class MediaRepository(private val context: Context) {
         if (includeVideos) results.addAll(loadVideos(filter, newestFirst))
 
         results.sortByDescending { it.dateAdded }
-        if (!newestFirst) results = results.reversed()
+        if (!newestFirst) results.reverse()
 
         return results.distinctBy { it.uri }
     }

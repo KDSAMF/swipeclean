@@ -4,15 +4,6 @@ import android.Manifest
 import android.app.Activity
 import android.app.RecoverableSecurityException
 import android.content.pm.PackageManager
-import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.ColorFilter
-import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.PixelFormat
-import android.graphics.RectF
-import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -25,7 +16,6 @@ import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.image.Image
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
@@ -40,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawIntoCanvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -50,7 +39,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.res.paintResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
@@ -70,17 +58,6 @@ private val Red = Color(0xFFFF6675)
 
 private class ConsentHolder {
     var deferred: CompletableDeferred<Boolean>? = null
-}
-
-/** Programmatic SwipeClean logo: camera shutter circle with swipe arrow, green on dark navy. */
-@Composable
-private fun SwipeCleanLogo(size: Dp = 32.dp) {
-    Image(
-        painter = paintResource(id = R.drawable.ic_swipeclean_logo),
-        contentDescription = "SwipeClean logo",
-        modifier = Modifier.size(size),
-        contentScale = ContentScale.Fit
-    )
 }
 
 class MainActivity : ComponentActivity() {
@@ -188,7 +165,12 @@ private fun SwipeCleanApp(vm: ReviewViewModel = viewModel()) {
                 Row(Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            SwipeCleanLogo(size = 24.dp)
+                            Icon(
+                                imageVector = Icons.Default.PhotoCamera,
+                                contentDescription = "SwipeClean logo",
+                                tint = Green,
+                                modifier = Modifier.size(24.dp)
+                            )
                             Spacer(Modifier.width(8.dp))
                             Column {
                                 Text("SwipeClean", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color.White)
