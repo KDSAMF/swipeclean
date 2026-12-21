@@ -6,34 +6,20 @@
     <!-- Dark navy rounded-square background -->
     <path
         android:fillColor="#101114"
-        android:pathData="M 12 12 h 84 v 84 h -84 z"
-        android:strokeWidth="0"
-        android:strokeColor="#101114"
-        android:trimPathStart="0"
-        android:trimPathEnd="1"
-        android:trimPathOffset="0"
-        android:strokeLineCap="butt"
-        android:strokeLineJoin="miter"
-        android:strokeMiterLimit="4"
-        android:fillType="nonZero" />
-    <!-- Rounded corners simulated by overlaying corner circles is complex; use a simple square with slight rounding via clip in Compose instead -->
+        android:pathData="M 12,12 h 84 v 84 h -84 z" />
     <!-- Camera body: outer ring -->
-    <circle
-        android:cx="54"
-        android:cy="54"
-        android:r="26"
-        android:fillColor="#1B1D22" />
+    <path
+        android:fillColor="#1B1D22"
+        android:pathData="M 54,28 a 26,26 0 1,0 52,0 a 26,26 0 1,0 -52,0" />
     <!-- Camera lens: inner dark circle -->
-    <circle
-        android:cx="54"
-        android:cy="54"
-        android:r="14"
-        android:fillColor="#101114" />
+    <path
+        android:fillColor="#101114"
+        android:pathData="M 54,40 a 14,14 0 1,0 28,0 a 14,14 0 1,0 -28,0" />
     <!-- Green swipe arrow (checkmark) -->
     <path
         android:fillColor="#5BE39B"
-        android:pathData="M 38 62 l 8 10 l 18 -18" />
+        android:pathData="M 38,62 l 8,10 l 18,-18 z" />
     <path
         android:fillColor="#5BE39B"
-        android:pathData="M 46 72 l 8 10 l 18 -18" />
+        android:pathData="M 46,72 l 8,10 l 18,-18 z" />
 </vector>
