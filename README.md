@@ -1,16 +1,20 @@
 # SwipeClean — Offline Android Gallery Cleaner
 
-SwipeClean is a native Android gallery-review app. Swipe right to keep a photo and swipe left to add it to a deletion queue. Photos are not deleted until the user confirms the Android system deletion request.
+SwipeClean is a native Android gallery-review app. Swipe right to keep a photo or video and swipe left to add it to a deletion queue. Items are not deleted until the user confirms the Android system deletion request.
 
 ## Project
 
 - Kotlin + Jetpack Compose + Material 3
-- Android MediaStore gallery access
-- Room database for local review decisions
-- Coil for local image loading
-- MVVM + StateFlow
-- Android 10+ (minSdk 29), compile/target SDK 35
-- No `INTERNET` permission, backend, cloud upload, analytics, ads, or account
+- Android MediaStore gallery access (photos AND videos: JPG, JPEG, PNG, WEBP, MP4, MOV, etc.)
+- Room database for local review decisions (KEEP/DELETE/Unreviewed)
+- Coil for local image loading with thumbnail caching
+- Tinder-style swipe cards with undo, haptics, pinch-to-zoom
+- Pending deletion queue with Android MediaStore deletion API confirmation
+- Summary screen with storage estimate
+- Gallery filters: All media, Photos only, Videos only, Screenshots, Camera, Downloads
+- Video thumbnails with duration badges
+- Offline-only: no INTERNET permission, no backend, no analytics, no ads
+- Android 10+ (minSdk 29), targetSdk 35
 
 ## Build in Android Studio
 

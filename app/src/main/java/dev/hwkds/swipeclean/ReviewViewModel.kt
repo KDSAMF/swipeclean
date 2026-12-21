@@ -4,7 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.hwkds.swipeclean.data.GalleryFilter
-import dev.hwkds.swipeclean.data.GalleryPhoto
+import dev.hwkds.swipeclean.data.GalleryMedia
 import dev.hwkds.swipeclean.data.MediaRepository
 import dev.hwkds.swipeclean.data.ReviewDatabase
 import dev.hwkds.swipeclean.data.ReviewEntity
@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 data class ReviewState(
-    val photos: List<GalleryPhoto> = emptyList(),
+    val media: List<GalleryMedia> = emptyList(),
     val index: Int = 0,
     val kept: Int = 0,
     val deleted: Int = 0,
@@ -25,8 +25,8 @@ data class ReviewState(
     val loading: Boolean = true,
     val error: String? = null
 ) {
-    val remaining: Int get() = (photos.size - reviewed).coerceAtLeast(0)
-    val complete: Boolean get() = !loading && error == null && photos.isNotEmpty() && index >= photos.size
+    val remaining: Int get() = (media.size - reviewed).coerceAtLeast(0)
+    val complete: Boolean get() = !loading && error == null && media.isNotEmpty() && index >= media.size
 }
 
 data class SwipeRecord(val uri: String, val status: String, val previousIndex: Int, val size: Long)
@@ -47,29 +47,29 @@ class ReviewViewModel(app: Application) : AndroidViewModel(app) {
         _state.value = _state.value.copy(loading = true, error = null)
         try {
             val loaded = withContext(Dispatchers.IO) {
-                val photos = repository.load(filter, newestFirst)
-                val allUris = if (filter == GalleryFilter.ALL) photos.map { it.uri }.toSet() else repository.existingImageUris()
+                val media = repository.load(filter, newestFirst)
+                val allUris = repository.existingMediaUris()
                 val reviews = dao.all()
-                // Forget decisions for photos that no longer exist in the gallery (deleted or moved).
+                // Forget decisions for media that no longer exist in the gallery (deleted or moved).
                 if (allUris.isNotEmpty()) {
                     reviews.filter { it.uri !in allUris }.forEach { dao.remove(it.uri) }
                 }
                 val live = reviews.filter { it.uri in allUris }.associateBy { it.uri }
-                val relevant = photos.mapNotNull { photo -> live[photo.uri]?.let { photo to it } }
+                val relevant = media.mapNotNull { item -> live[item.uri]?.let { item to it } }
                 val kept = relevant.count { it.second.status == "KEEP" }
                 val deletedInList = relevant.count { it.second.status == "DELETE" }
                 val pendingAll = live.values.filter { it.status == "DELETE" }
-                val sizes = photos.associate { it.uri to it.size }
+                val sizes = media.associate { it.uri to it.size }
                 val pendingBytes = pendingAll.sumOf { row ->
                     (if (row.size > 0L) row.size else sizes[row.uri] ?: 0L).coerceAtLeast(0L)
                 }
                 val reviewed = relevant.map { it.first.uri }.toSet()
-                val next = photos.indexOfFirst { it.uri !in reviewed }.let { if (it < 0) photos.size else it }
-                Loaded(photos, next, kept, deletedInList, reviewed.size, pendingAll.size, pendingBytes, reviewed)
+                val next = media.indexOfFirst { it.uri !in reviewed }.let { if (it < 0) media.size else it }
+                Loaded(media, next, kept, deletedInList, reviewed.size, pendingAll.size, pendingBytes, reviewed)
             }
             reviewedUris = loaded.reviewedUris
             _state.value = ReviewState(
-                photos = loaded.photos,
+                media = loaded.media,
                 index = loaded.next,
                 kept = loaded.kept,
                 deleted = loaded.deletedInList,
@@ -86,22 +86,22 @@ class ReviewViewModel(app: Application) : AndroidViewModel(app) {
 
     fun decide(keep: Boolean) {
         val s = _state.value
-        val photo = s.photos.getOrNull(s.index) ?: return
-        if (photo.uri in reviewedUris) return
+        val item = s.media.getOrNull(s.index) ?: return
+        if (item.uri in reviewedUris) return
         val status = if (keep) "KEEP" else "DELETE"
-        undoStack.addLast(SwipeRecord(photo.uri, status, s.index, photo.size))
-        reviewedUris = reviewedUris + photo.uri
+        undoStack.addLast(SwipeRecord(item.uri, status, s.index, item.size))
+        reviewedUris = reviewedUris + item.uri
         viewModelScope.launch(Dispatchers.IO) {
-            dao.put(ReviewEntity(photo.uri, status, System.currentTimeMillis(), photo.size))
+            dao.put(ReviewEntity(item.uri, status, System.currentTimeMillis(), item.size))
         }
-        val next = (s.index + 1 until s.photos.size).firstOrNull { s.photos[it].uri !in reviewedUris } ?: s.photos.size
+        val next = (s.index + 1 until s.media.size).firstOrNull { s.media[it].uri !in reviewedUris } ?: s.media.size
         _state.value = s.copy(
             index = next,
             kept = s.kept + if (keep) 1 else 0,
             deleted = s.deleted + if (keep) 0 else 1,
             reviewed = s.reviewed + 1,
             pendingCount = s.pendingCount + if (keep) 0 else 1,
-            pendingBytes = s.pendingBytes + if (keep) 0L else photo.size.coerceAtLeast(0L)
+            pendingBytes = s.pendingBytes + if (keep) 0L else item.size.coerceAtLeast(0L)
         )
     }
 
@@ -121,26 +121,26 @@ class ReviewViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
-    /** Every live photo currently queued for deletion, across all gallery categories. */
+    /** Every live media item currently queued for deletion, across all gallery categories. */
     suspend fun getPendingDeletes(): List<String> = withContext(Dispatchers.IO) {
         val pending = dao.pendingDeletes()
         if (pending.isEmpty()) return@withContext emptyList()
         if (!hasImagePermission(getApplication())) return@withContext pending.map { it.uri }
-        val existing = repository.existingImageUris()
-        // Drop queue entries for photos that are already gone from the gallery.
+        val existing = repository.existingMediaUris()
+        // Drop queue entries for media that are already gone from the gallery.
         pending.filter { it.uri !in existing }.forEach { dao.remove(it.uri) }
         pending.map { it.uri }.filter { it in existing }
     }
 
     /**
-     * After Android's deletion dialog returns, verify which of the requested photos are really gone
+     * After Android's deletion dialog returns, verify which of the requested items are really gone
      * from MediaStore. Only those are removed from the queue; anything still present stays queued
      * so the user can retry. Never reports space as freed unless Android actually removed the file.
      */
     suspend fun reconcileDeletion(requested: List<String>): DeletionOutcome = withContext(Dispatchers.IO) {
         if (requested.isEmpty()) return@withContext DeletionOutcome(0, 0, 0)
         if (!hasImagePermission(getApplication())) return@withContext DeletionOutcome(0, 0, requested.size)
-        val existing = repository.existingImageUris()
+        val existing = repository.existingMediaUris()
         val gone = requested.filter { it !in existing }
         val failed = requested.filter { it in existing }
         val queued = dao.pendingDeletes().associateBy { it.uri }
@@ -167,7 +167,7 @@ class ReviewViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private data class Loaded(
-        val photos: List<GalleryPhoto>,
+        val media: List<GalleryMedia>,
         val next: Int,
         val kept: Int,
         val deletedInList: Int,
